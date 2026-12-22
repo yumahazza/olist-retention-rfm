@@ -21,3 +21,15 @@ WITH items_agg AS (
 )
 SELECT * FROM items_agg LIMIT 10;
 
+-- payments_agg (CTE jumlahin semua cicilan jadi 1 baris per order_id)
+WITH payments_agg AS (
+   SELECT
+      order_id,
+      SUM(payment_value) AS total_payment_value,
+      MAX(payment_installments) AS max_installments
+   FROM order_payments
+   GROUP BY order_id
+)
+SELECT * FROM payments_agg LIMIT 10;
+
+-- 
