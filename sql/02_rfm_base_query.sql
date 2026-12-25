@@ -1,6 +1,6 @@
--- File buat ngerangkum orders_cleaned jadi 1 baris per customer_id
+-- File buat ngerangkum orders_cleaned jadi 1 baris per customer_unique_id
 
-DROP TABLE IF EXISTS rfm_base
+DROP TABLE IF EXISTS rfm_base;
 
 CREATE TABLE rfm_base AS
 WITH
@@ -41,7 +41,7 @@ WITH
          oc.customer_unique_id,
          MIN(oc.order_purchase_timestamp)::DATE AS first_purchase_date,
          DATE_TRUNC('month', MIN(oc.order_purchase_timestamp))::DATE AS cohort_month,
-         MAX(s.snapshot_date) - MAX(oc.order_purchase_timestamp)::DATE AS last_purchase_date,
+         MAX(oc.order_purchase_timestamp)::DATE AS last_purchase_date,
          (MAX(s.snapshot_date) - MAX(oc.order_purchase_timestamp)::DATE) AS recency_days,
          COUNT(DISTINCT oc.order_id) AS frequency,
          ROUND(SUM(oc.total_payment_value)::NUMERIC, 2) AS monetary,
@@ -69,6 +69,14 @@ SELECT
    f.first_order_delay_days
 FROM rfm_agg r
 INNER JOIN first_order f
-   ON r.customer_unique_id = f.customer_unique_id
+   ON r.customer_unique_id = f.customer_unique_id;
 
 ALTER TABLE rfm_base ADD PRIMARY KEY (customer_unique_id);
+
+SELECT
+    (SELECT COUNT(*) FROM orders_cleaned) AS orders_rows,
+    (SELECT COUNT(DISTINCT order_id) FROM orders_cleaned) AS orders_unique,
+    (SELECT COUNT(*) FROM rfm_base) AS rfm_rows,
+    (SELECT COUNT(DISTINCT customer_unique_id) FROM rfm_base) AS rfm_unique,
+    (SELECT ROUND(SUM(total_payment_value)::NUMERIC, 2) FROM orders_cleaned) AS orders_revenue,
+    (SELECT ROUND(SUM(monetary)::NUMERIC, 2) FROM rfm_base) AS rfm_revenue;

@@ -19,7 +19,7 @@ WITH items_agg AS (
    LEFT JOIN category_translation ct ON p.product_category_name = ct.product_category_name
    GROUP BY oi.order_id
 )
-SELECT * FROM items_agg LIMIT 10;
+
 
 -- payments_agg (CTE jumlahin semua cicilan jadi 1 baris per order_id)
 WITH payments_agg AS (
@@ -30,7 +30,7 @@ WITH payments_agg AS (
    FROM order_payments
    GROUP BY order_id
 )
-SELECT * FROM payments_agg LIMIT 10;
+
 
 -- reviews_dedup (CTE buat ngehapus duplikat pada review_id dan order_id)
 WITH reviews_dedup AS (
@@ -59,8 +59,7 @@ reviews_agg AS (
       ))[1] AS latest_review_score
    FROM reviews_dedup
    GROUP BY order_id
-)
-SELECT * FROM reviews_agg LIMIT 10;
+);
 
 CREATE TABLE orders_cleaned AS
 WITH
